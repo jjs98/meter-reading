@@ -16,6 +16,19 @@
         autocomplete="off"
         (keypress)="onKeyPress($event)"
         locale="de-de" />
+      @if (hasFeedIn()) {
+        <label for="feedInNumber" class="label">
+          <i class="fa-solid fa-solar-panel"></i>
+          {{ translations.reading_feedIn() }}
+        </label>
+        <input
+          id="feedInNumber"
+          type="number"
+          class="input w-full"
+          [(ngModel)]="feedInNumber"
+          autocomplete="off"
+          locale="de-de" />
+      }
       <label for="readingDate" class="label">
         <i class="fa-solid fa-calendar-days"></i>
         {{ translations.reading_readingDate() }}

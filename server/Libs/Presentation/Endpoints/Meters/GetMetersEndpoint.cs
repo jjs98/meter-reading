@@ -12,7 +12,8 @@ public record GetMetersEndpointResponse(
     string Location,
     string? MeterNumber,
     string? Addition,
-    MeterType Type
+    MeterType Type,
+    bool HasFeedIn = false
 );
 
 public class GetMetersEndpoint(IMeterService meterService)
@@ -41,7 +42,8 @@ public class GetMetersEndpoint(IMeterService meterService)
             m.Location,
             m.MeterNumber,
             m.Addition,
-            m.Type
+            m.Type,
+            m.HasFeedIn
         ));
         await Send.OkAsync(response, ct);
     }

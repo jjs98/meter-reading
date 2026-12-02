@@ -6,4 +6,5 @@ export type CreateMeterEndpointRequest = {
     meterNumber?: (string) | (null);
     addition?: (string) | (null);
     type?: MeterType;
+    hasFeedIn?: boolean;
   };

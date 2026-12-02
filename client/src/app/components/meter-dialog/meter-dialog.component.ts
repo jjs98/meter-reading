@@ -38,6 +38,7 @@ export class MeterDialogComponent {
   protected meterNumber: string | undefined = undefined;
   protected addition: string | undefined = undefined;
   protected type: MeterType | undefined = undefined;
+  protected hasFeedIn = false;
 
   protected shareUsername: string | undefined = undefined;
   protected sharedMeters: WritableSignal<MeterShare[]> = signal([]);
@@ -63,6 +64,7 @@ export class MeterDialogComponent {
       this.meterNumber = meter.meterNumber ?? undefined;
       this.addition = meter.addition ?? undefined;
       this.type = meter.type;
+      this.hasFeedIn = meter.hasFeedIn ?? false;
     }
 
     this.refreshSharedMeter();
@@ -165,7 +167,8 @@ export class MeterDialogComponent {
       this.location != meter.location ||
       this.meterNumber != meter.meterNumber ||
       this.addition != meter.addition ||
-      this.type != meter.type
+      this.type != meter.type ||
+      this.hasFeedIn !== (meter.hasFeedIn ?? false)
     );
   }
 
@@ -212,6 +215,7 @@ export class MeterDialogComponent {
     this.meterNumber = undefined;
     this.addition = undefined;
     this.type = undefined;
+    this.hasFeedIn = false;
 
     this.isEdit = false;
     this.existingMeter = undefined;
@@ -227,6 +231,7 @@ export class MeterDialogComponent {
       location: this.location,
       type: this.type,
       addition: this.addition,
+      hasFeedIn: this.type === 0 && this.hasFeedIn,
     });
     this.loading.set(false);
     if (successfulAdded) {
@@ -253,6 +258,7 @@ export class MeterDialogComponent {
       location: this.location,
       type: this.type,
       addition: this.addition,
+      hasFeedIn: this.type === 0 && this.hasFeedIn,
     });
     this.loading.set(false);
     if (successfulUpdated) {

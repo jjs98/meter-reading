@@ -55,6 +55,7 @@ export function withReadings() {
             body: {
               meterId: reading.meterId,
               number: reading.number,
+              feedInNumber: reading.feedInNumber,
               readingDate: reading.readingDate,
             },
           });

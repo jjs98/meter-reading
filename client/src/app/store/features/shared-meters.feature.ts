@@ -65,6 +65,7 @@ export function withSharedMeters() {
                     meterNumber: meter.meterNumber,
                     addition: meter.addition,
                     type: meter.type,
+                    hasFeedIn: meter.hasFeedIn,
                   },
                   owner,
                 };

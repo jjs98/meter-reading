@@ -1,4 +1,4 @@
-﻿using Infrastructure.Entities;
+using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -15,6 +15,7 @@ public class ReadingsConfig : IEntityTypeConfiguration<ReadingEntity>
 
         builder.Property(reading => reading.MeterId).IsRequired();
         builder.Property(reading => reading.Number).IsRequired();
+        builder.Property(reading => reading.FeedInNumber);
         builder.Property(reading => reading.ReadingDate).IsRequired();
 
         builder.HasIndex(reading => new { reading.MeterId, reading.ReadingDate }).IsUnique();

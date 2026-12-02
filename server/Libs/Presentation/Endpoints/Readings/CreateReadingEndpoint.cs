@@ -9,13 +9,19 @@ using Presentation.Extensions;
 
 namespace Presentation.Endpoints.Readings;
 
-public record CreateReadingEndpointRequest(int MeterId, string Number, DateTime ReadingDate);
+public record CreateReadingEndpointRequest(
+    int MeterId,
+    string Number,
+    DateTime ReadingDate,
+    string? FeedInNumber = null
+);
 
 public record CreateReadingEndpointResponse(
     int Id,
     int MeterId,
     string Number,
-    DateTime ReadingDate
+    DateTime ReadingDate,
+    string? FeedInNumber
 );
 
 public class CreateReadingEndpointValidator : Validator<CreateReadingEndpointRequest>
@@ -73,6 +79,7 @@ public class CreateReadingEndpoint(
                 MeterId = req.MeterId,
                 Number = req.Number,
                 ReadingDate = req.ReadingDate,
+                FeedInNumber = req.FeedInNumber,
             };
             var createdReading = await readingService.Create(reading);
             await Send.CreatedAtAsync<CreateReadingEndpoint>(
@@ -80,7 +87,8 @@ public class CreateReadingEndpoint(
                     createdReading.Id,
                     createdReading.MeterId,
                     createdReading.Number,
-                    createdReading.ReadingDate
+                    createdReading.ReadingDate,
+                    createdReading.FeedInNumber
                 ),
                 cancellation: ct
             );

@@ -47,6 +47,7 @@
     },
     "location": "Location",
     "meter": "Meter",
+    "feedIn": "Feeds in (solar)",
     "meters": "Meters",
     "number": "Meter Number",
     "sharedMeters": "Shared Meters",
@@ -98,6 +99,8 @@
     },
     "reading": "Reading",
     "readingDate": "Reading Date",
+    "feedIn": "Feed-in",
+    "feedInDelta": "Feed-in Delta",
     "readingDelta": "Reading Delta",
     "readings": "Readings",
     "success": {

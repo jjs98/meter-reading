@@ -7,4 +7,5 @@ export type CreateMeterEndpointResponse = {
     meterNumber?: (string) | (null);
     addition?: (string) | (null);
     type?: MeterType;
+    hasFeedIn?: boolean;
   };

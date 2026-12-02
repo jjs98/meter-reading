@@ -7,4 +7,5 @@ export interface Meter {
   meterNumber?: string | null | undefined;
   addition?: string | null | undefined;
   type?: MeterType;
+  hasFeedIn?: boolean;
 }

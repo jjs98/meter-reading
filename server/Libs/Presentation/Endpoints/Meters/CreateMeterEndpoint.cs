@@ -13,7 +13,8 @@ public record CreateMeterEndpointRequest(
     string Location,
     string? MeterNumber,
     string? Addition,
-    MeterType Type
+    MeterType Type,
+    bool HasFeedIn = false
 );
 
 public record CreateMeterEndpointResponse(
@@ -22,7 +23,8 @@ public record CreateMeterEndpointResponse(
     string Location,
     string? MeterNumber,
     string? Addition,
-    MeterType Type
+    MeterType Type,
+    bool HasFeedIn = false
 );
 
 public class CreateMeterEndpointValidator : Validator<CreateMeterEndpointRequest>
@@ -62,6 +64,7 @@ public class CreateMeterEndpoint(IMeterService meterService)
             MeterNumber = req.MeterNumber,
             Addition = req.Addition,
             Type = req.Type,
+            HasFeedIn = req.HasFeedIn,
         };
         var createdMeter = await meterService.Create(meter);
         await Send.CreatedAtAsync<CreateMeterEndpoint>(
@@ -71,7 +74,8 @@ public class CreateMeterEndpoint(IMeterService meterService)
                 createdMeter.Location,
                 createdMeter.MeterNumber,
                 createdMeter.Addition,
-                createdMeter.Type
+                createdMeter.Type,
+                createdMeter.HasFeedIn
             ),
             cancellation: ct
         );

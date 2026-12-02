@@ -47,6 +47,7 @@
     },
     "location": "Ort",
     "meter": "Zähler",
+    "feedIn": "Speist ein (Photovoltaik)",
     "meters": "Zähler",
     "number": "Zählernummer",
     "sharedMeters": "Gemeinsame Zähler",
@@ -98,6 +99,8 @@
     },
     "reading": "Zählerstand",
     "readingDate": "Ablesedatum",
+    "feedIn": "Einspeisung",
+    "feedInDelta": "Einspeisungsdifferenz",
     "readingDelta": "Zählerstandsdifferenz",
     "readings": "Zählerstände",
     "success": {

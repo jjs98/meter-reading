@@ -1,4 +1,4 @@
-﻿using Domain.Exceptions;
+using Domain.Exceptions;
 using Domain.Models;
 using Infrastructure.Entities;
 using Infrastructure.Repositories.Interfaces;
@@ -66,6 +66,7 @@ public class ReadingRepository : IReadingRepository
             .ExecuteUpdateAsync(x =>
                 x.SetProperty(r => r.MeterId, reading.MeterId)
                     .SetProperty(r => r.Number, reading.Number)
+                    .SetProperty(r => r.FeedInNumber, reading.FeedInNumber)
                     .SetProperty(r => r.ReadingDate, reading.ReadingDate)
             );
 

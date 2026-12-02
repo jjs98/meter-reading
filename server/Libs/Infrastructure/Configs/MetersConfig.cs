@@ -1,4 +1,4 @@
-﻿using Infrastructure.Entities;
+using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -16,6 +16,7 @@ public class MetersConfig : IEntityTypeConfiguration<MeterEntity>
         builder.Property(meter => meter.UserId).IsRequired();
         builder.Property(meter => meter.Location).IsRequired();
         builder.Property(meter => meter.Type).IsRequired();
+        builder.Property(meter => meter.HasFeedIn).IsRequired().HasDefaultValue(false);
         builder.Property(meter => meter.MeterNumber);
         builder.Property(meter => meter.Addition);
 

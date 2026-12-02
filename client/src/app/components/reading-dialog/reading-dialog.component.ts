@@ -36,6 +36,7 @@ export class ReadingDialogComponent {
   protected readonly translations = inject(TranslateService).translations;
 
   protected number: number | undefined = undefined;
+  protected feedInNumber: number | undefined = undefined;
   protected readingDate: WritableSignal<string | undefined> = signal(undefined);
 
   protected dialogVisible = signal(false);
@@ -57,6 +58,7 @@ export class ReadingDialogComponent {
   });
 
   public readonly meterId = input<number>();
+  public readonly hasFeedIn = input<boolean>(false);
   public readonly currentDate = new Date();
   public existingReading: Reading | undefined = undefined;
 
@@ -73,6 +75,8 @@ export class ReadingDialogComponent {
       this.isEdit = true;
       this.existingReading = reading;
       this.number = Number(reading.number ?? undefined);
+      this.feedInNumber =
+        reading.feedInNumber != null ? Number(reading.feedInNumber) : undefined;
       this.readingDate.set(
         new Date(reading.readingDate ?? undefined).toISOString().split('T')[0]
       );
@@ -136,6 +140,8 @@ export class ReadingDialogComponent {
 
     return (
       this.number != Number(reading.number) ||
+      (this.feedInNumber ?? null) !=
+        (reading.feedInNumber != null ? Number(reading.feedInNumber) : null) ||
       this.readingDate() !=
         new Date(reading.readingDate).toISOString().split('T')[0]
     );
@@ -176,8 +182,15 @@ export class ReadingDialogComponent {
     }
   }
 
+  private feedInNumberValue(): string | null {
+    return this.hasFeedIn() && this.feedInNumber != null
+      ? this.feedInNumber.toString()
+      : null;
+  }
+
   private resetDialog(): void {
     this.number = undefined;
+    this.feedInNumber = undefined;
     this.readingDate.set(undefined);
 
     this.isEdit = false;
@@ -190,6 +203,7 @@ export class ReadingDialogComponent {
     const successfulAdded = await this.dataStore.addReading({
       meterId: meterId,
       number: this.number?.toString() ?? '',
+      feedInNumber: this.feedInNumberValue(),
       readingDate: readingDate ? new Date(readingDate).toISOString() : '',
     });
     this.loading.set(false);
@@ -215,6 +229,7 @@ export class ReadingDialogComponent {
       id: reading.id,
       meterId: reading.meterId,
       number: this.number?.toString() ?? '',
+      feedInNumber: this.feedInNumberValue(),
       readingDate: readingDate ? new Date(readingDate).toISOString() : '',
     });
     this.loading.set(false);

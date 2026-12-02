@@ -35,7 +35,7 @@
       <canvas
         baseChart
         [data]="chartData()"
-        [options]="chartOptions"
+        [options]="chartOptions()"
         [height]="'100%'"
         [type]="'line'"></canvas>
     </div>
@@ -57,6 +57,9 @@
       <thead>
         <tr>
           <th>{{ translations.reading_reading() }}</th>
+          @if (meter()?.hasFeedIn) {
+            <th>{{ translations.reading_feedIn() }}</th>
+          }
           <th>{{ translations.reading_readingDate() }}</th>
           <th style="width: 5rem">
             <button
@@ -74,6 +77,11 @@
             <td>
               <span>{{ reading.number | number: '' : 'de' }}</span>
             </td>
+            @if (meter()?.hasFeedIn) {
+              <td>
+                <span>{{ reading.feedInNumber | number: '' : 'de' }}</span>
+              </td>
+            }
             <td>
               <span>{{ reading.readingDate | date: 'dd.MM.yyyy' }}</span>
             </td>
@@ -89,7 +97,9 @@
         }
         @if (dataStore.readings().length === 0) {
           <tr>
-            <td colspan="3">{{ translations.noRecordsFound() }}</td>
+            <td [attr.colspan]="meter()?.hasFeedIn ? 4 : 3">
+              {{ translations.noRecordsFound() }}
+            </td>
           </tr>
         }
       </tbody>
@@ -97,4 +107,6 @@
   </div>
 </div>
 
-<app-reading-dialog [meterId]="meterId()"></app-reading-dialog>
+<app-reading-dialog
+  [meterId]="meterId()"
+  [hasFeedIn]="meter()?.hasFeedIn ?? false"></app-reading-dialog>

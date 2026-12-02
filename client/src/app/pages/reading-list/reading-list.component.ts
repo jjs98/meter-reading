@@ -27,7 +27,7 @@ export interface ChartData {
   labels: string[];
   datasets: {
     label: string;
-    data: number[];
+    data: (number | null)[];
     fill: boolean;
     borderColor: string;
   }[];
@@ -67,51 +67,66 @@ export class ReadingListComponent implements OnInit {
   protected meterId = signal(-1);
   protected meter = signal<Meter | undefined>(undefined);
   protected chartData = computed((): ChartData => {
-    const labels: string[] = [];
-    const data: number[] = [];
-    this.dataStore.readings().map((reading): void => {
-      labels.push(new Date(reading.readingDate).toLocaleDateString());
-      data.push(Number(reading.number ?? 0));
-    });
+    // readings are delivered newest first; the chart needs them oldest first
+    const readings = [...this.dataStore.readings()].reverse();
+    // --primary-color is not defined (empty value rendered black), so use explicit colors
+    const color = '#36a2eb';
 
-    const deltaData = data.reverse().map((value, index): number => {
-      if (index === 0) {
-        return 0;
-      }
-      return value - data[index - 1];
-    });
+    const toDeltas = (values: (number | null)[]): (number | null)[] =>
+      values.map((value, index): number | null => {
+        if (index === 0) return 0;
+        const previous = values[index - 1];
+        // no value -> no point; missing previous value counts as 0
+        return value === null ? null : value - (previous ?? 0);
+      });
+    const visible = <T>(values: T[]): T[] =>
+      this.valuesCount() === 'max' ||
+      Number(this.valuesCount()) >= values.length
+        ? values.slice(1)
+        : values.slice(values.length - Number(this.valuesCount()));
+
+    const datasets: ChartData['datasets'] = [
+      {
+        label: this.translations.reading_difference(),
+        data: visible(
+          toDeltas(
+            readings.map((reading): number => Number(reading.number ?? 0))
+          )
+        ),
+        fill: false,
+        borderColor: color,
+      },
+    ];
+
+    if (this.meter()?.hasFeedIn) {
+      datasets.push({
+        label: this.translations.reading_feedInDelta(),
+        data: visible(
+          toDeltas(
+            readings.map((reading): number | null =>
+              reading.feedInNumber == null ? null : Number(reading.feedInNumber)
+            )
+          )
+        ),
+        fill: false,
+        borderColor: '#16a34a',
+      });
+    }
 
     return {
-      labels:
-        this.valuesCount() === 'max' ||
-        Number(this.valuesCount()) >= labels.length
-          ? labels.reverse().slice(1, labels.length)
-          : labels
-              .reverse()
-              .slice(labels.length - Number(this.valuesCount()), labels.length),
-      datasets: [
-        {
-          label: this.translations.reading_difference(),
-          data:
-            this.valuesCount() === 'max' ||
-            Number(this.valuesCount()) >= deltaData.length
-              ? deltaData.slice(1, deltaData.length)
-              : deltaData.slice(
-                  deltaData.length - Number(this.valuesCount()),
-                  deltaData.length
-                ),
-          fill: false,
-          borderColor: getComputedStyle(
-            document.documentElement
-          ).getPropertyValue('--primary-color'),
-        },
-      ],
+      labels: visible(
+        readings.map((reading): string =>
+          new Date(reading.readingDate).toLocaleDateString()
+        )
+      ),
+      datasets,
     };
   });
-  protected chartOptions = {
+  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+  protected chartOptions = computed(() => ({
     plugins: {
       legend: {
-        display: false,
+        display: !!this.meter()?.hasFeedIn,
       },
     },
     scales: {
@@ -119,8 +134,7 @@ export class ReadingListComponent implements OnInit {
         beginAtZero: false,
       },
     },
-  };
-
+  }));
   public async ngOnInit(): Promise<void> {
     registerLocaleData(de);
     const meterId = this.activatedRoute.snapshot.url[0].path;
@@ -157,13 +171,19 @@ export class ReadingListComponent implements OnInit {
     import('xlsx').then((xlsx): void => {
       const readings = this.dataStore
         .readings()
-        .map((reading): { Datum: string; Zählerstand: string | undefined } => {
-          return {
+        .map((reading): Record<string, string | undefined> => {
+          const row: Record<string, string | undefined> = {
             Datum: new Date(reading.readingDate).toLocaleDateString('de-DE', {
               dateStyle: 'medium',
             }),
             Zählerstand: reading.number?.toString().replace('.', ','),
           };
+          if (this.meter()?.hasFeedIn) {
+            row['Einspeisung'] = reading.feedInNumber
+              ?.toString()
+              .replace('.', ',');
+          }
+          return row;
         });
       const worksheet = xlsx.utils.json_to_sheet(readings);
       const workbook = { Sheets: { data: worksheet }, SheetNames: ['data'] };

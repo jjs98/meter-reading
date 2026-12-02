@@ -69,6 +69,17 @@
           </label>
         </div>
       </div>
+      @if (type === 0) {
+        <label class="label mb-4 cursor-pointer justify-start gap-2">
+          <input
+            id="hasFeedIn"
+            type="checkbox"
+            class="checkbox"
+            [(ngModel)]="hasFeedIn" />
+          <i class="fa-solid fa-solar-panel"></i>
+          {{ translations.meter_feedIn() }}
+        </label>
+      }
       @if (existingMeter) {
         <label for="shareUser" class="label">
           <i class="fa-solid fa-user-plus"></i>

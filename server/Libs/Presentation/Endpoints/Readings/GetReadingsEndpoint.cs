@@ -11,7 +11,13 @@ namespace Presentation.Endpoints.Readings;
 
 public record GetReadingsEndpointRequest(int MeterId);
 
-public record GetReadingsEndpointResponse(int Id, int MeterId, string Number, DateTime ReadingDate);
+public record GetReadingsEndpointResponse(
+    int Id,
+    int MeterId,
+    string Number,
+    DateTime ReadingDate,
+    string? FeedInNumber
+);
 
 public class GetReadingsEndpointValidator : Validator<GetReadingsEndpointRequest>
 {
@@ -67,7 +73,8 @@ public class GetReadingsEndpoint(
                     x.Id,
                     x.MeterId,
                     x.Number,
-                    x.ReadingDate
+                    x.ReadingDate,
+                    x.FeedInNumber
                 )),
                 ct
             );

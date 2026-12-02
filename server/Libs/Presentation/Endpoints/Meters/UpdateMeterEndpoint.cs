@@ -17,7 +17,8 @@ public record UpdateMeterEndpointRequest(
     string Location,
     string? MeterNumber,
     string? Addition,
-    MeterType Type
+    MeterType Type,
+    bool HasFeedIn = false
 );
 
 public class UpdateMeterEndpointValidator : Validator<UpdateMeterEndpointRequest>
@@ -61,6 +62,7 @@ public class UpdateMeterEndpoint(IMeterService meterService, ILogger<UpdateMeter
                 MeterNumber = req.MeterNumber,
                 Addition = req.Addition,
                 Type = req.Type,
+            HasFeedIn = req.HasFeedIn,
             };
             await meterService.Update(meter);
             await Send.NoContentAsync(cancellation: ct);

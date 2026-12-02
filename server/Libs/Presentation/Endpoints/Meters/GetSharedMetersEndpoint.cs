@@ -15,7 +15,8 @@ public record GetSharedMetersEndpointResponse(
     string Location,
     string? MeterNumber,
     string? Addition,
-    MeterType Type
+    MeterType Type,
+    bool HasFeedIn = false
 );
 
 public class GetSharedMetersEndpoint(
@@ -50,7 +51,8 @@ public class GetSharedMetersEndpoint(
                 m.Location,
                 m.MeterNumber,
                 m.Addition,
-                m.Type
+                m.Type,
+            m.HasFeedIn
             ));
             await Send.OkAsync(response, ct);
         }

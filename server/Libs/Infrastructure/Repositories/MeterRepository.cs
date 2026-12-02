@@ -1,4 +1,4 @@
-﻿using Domain.Exceptions;
+using Domain.Exceptions;
 using Domain.Models;
 using Infrastructure.Entities;
 using Infrastructure.Repositories.Interfaces;
@@ -79,6 +79,7 @@ public class MeterRepository : IMeterRepository
                     .SetProperty(m => m.Type, meter.Type)
                     .SetProperty(m => m.MeterNumber, meter.MeterNumber)
                     .SetProperty(m => m.Addition, meter.Addition)
+                    .SetProperty(m => m.HasFeedIn, meter.HasFeedIn)
             );
 
         context.ChangeTracker.Clear();

@@ -1,4 +1,4 @@
-﻿using Domain.Enums;
+using Domain.Enums;
 using Domain.Models;
 
 namespace Infrastructure.Entities;
@@ -11,6 +11,7 @@ public class MeterEntity
     public string? MeterNumber { get; set; }
     public string? Addition { get; set; }
     public MeterType Type { get; set; }
+    public bool HasFeedIn { get; set; }
     public IEnumerable<ReadingEntity>? Readings { get; set; }
     public IEnumerable<SharedMeterEntity>? SharedMeters { get; set; }
     public UserEntity? User { get; set; }
@@ -25,6 +26,7 @@ public class MeterEntity
             MeterNumber = MeterNumber,
             Addition = Addition,
             Type = Type,
+            HasFeedIn = HasFeedIn,
         };
     }
 
@@ -38,6 +40,7 @@ public class MeterEntity
             MeterNumber = meter.MeterNumber,
             Addition = meter.Addition,
             Type = meter.Type,
+            HasFeedIn = meter.HasFeedIn,
         };
     }
 }

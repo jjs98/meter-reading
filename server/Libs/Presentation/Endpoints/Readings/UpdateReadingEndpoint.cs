@@ -14,7 +14,8 @@ public record UpdateReadingEndpointRequest(
     [property: RouteParam] int Id,
     int MeterId,
     string Number,
-    DateTime ReadingDate
+    DateTime ReadingDate,
+    string? FeedInNumber = null
 );
 
 public class UpdateReadingEndpointValidator : Validator<UpdateReadingEndpointRequest>
@@ -73,6 +74,7 @@ public class UpdateReadingEndpoint(
                 MeterId = req.MeterId,
                 Number = req.Number,
                 ReadingDate = req.ReadingDate,
+                FeedInNumber = req.FeedInNumber,
             };
             await readingService.Update(reading);
             await Send.NoContentAsync(cancellation: ct);

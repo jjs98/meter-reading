@@ -52,6 +52,7 @@ export function withMeters() {
               meterNumber: meter.meterNumber,
               addition: meter.addition,
               type: meter.type,
+              hasFeedIn: meter.hasFeedIn,
             },
           });
           if (response.status === 201) {
@@ -107,6 +108,7 @@ export function withMeters() {
               meterNumber: meter.meterNumber,
               addition: meter.addition,
               type: meter.type,
+              hasFeedIn: meter.hasFeedIn,
             },
           });
           if (response.status === 204) {
