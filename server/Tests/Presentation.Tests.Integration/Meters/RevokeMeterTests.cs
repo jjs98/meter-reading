@@ -75,6 +75,43 @@ public class RevokeMeterTests : TestBase
     }
 
     [Test]
+    public async Task RevokeMeter_ReturnsUnauthorized_WhenUserIsNeitherOwnerNorRevokedUser()
+    {
+        // Arrange
+        var user = GetTestUser();
+        using var dbContext = CreateDbContext();
+        (var client, _) = await CreateAuthenticatedClientAsync(user, dbContext);
+        var userData = new UserBuilder(dbContext)
+            .WithUser(GetTestUser())
+            .WithUser(GetTestUser())
+            .Build();
+        var owner = userData.Users[0];
+        var sharedUser = userData.Users[1];
+
+        var meterBuilder = new MeterBuilder(dbContext);
+        var meterData = meterBuilder.WithMeter("Shared", owner, MeterType.Gas).Build();
+        var meter = meterData.Meters[0];
+        meterBuilder.WithSharedMeter(meter, sharedUser).Build();
+
+        var request = new RevokeMeterEndpointRequest(meter.Id, sharedUser.Id);
+
+        // Act
+        var response = await client.DELETEAsync<
+            RevokeMeterEndpoint,
+            RevokeMeterEndpointRequest,
+            EmptyResponse
+        >(request);
+
+        // Assert
+        await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        using var verifyContext = CreateDbContext();
+        var shareExists = verifyContext.SharedMeters.Any(x =>
+            x.MeterId == meter.Id && x.UserId == sharedUser.Id
+        );
+        await Assert.That(shareExists).IsTrue();
+    }
+
+    [Test]
     public async Task RevokeMeter_ReturnsNotFound_WhenMeterDoesNotExist()
     {
         // Arrange

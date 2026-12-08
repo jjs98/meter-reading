@@ -5,5 +5,5 @@ allowBuilds:
   msgpackr-extract: false
 minimumReleaseAgeExclude:
   - daisyui-toaster@1.2.1
-  - '@goast/core@0.5.3'
-  - '@goast/typescript@0.7.6'
+  - '@goast/core@0.7.1'
+  - '@goast/typescript@0.9.3'

@@ -82,6 +82,43 @@ public class UpdateMeterTests : TestBase
     }
 
     [Test]
+    public async Task UpdateMeter_ReturnsUnauthorized_WhenOwnUserIdIsSentForForeignMeter()
+    {
+        // Arrange
+        var user = GetTestUser();
+        using var dbContext = CreateDbContext();
+        (var client, var userEntity) = await CreateAuthenticatedClientAsync(user, dbContext);
+        var userData = new UserBuilder(dbContext).WithUser(GetTestUser()).Build();
+
+        var meterData = new MeterBuilder(dbContext)
+            .WithMeter("Original Location", userData.Users[0], MeterType.Gas)
+            .Build();
+        var meterId = meterData.Meters[0].Id;
+
+        var request = new UpdateMeterEndpointRequest(
+            meterId,
+            userEntity.Id,
+            "Updated Location",
+            "99999",
+            "Updated Addition",
+            MeterType.Electricity
+        );
+
+        // Act
+        var response = await client.PUTAsync<
+            UpdateMeterEndpoint,
+            UpdateMeterEndpointRequest,
+            EmptyResponse
+        >(request);
+
+        // Assert
+        await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        using var verifyContext = CreateDbContext();
+        var storedMeter = await verifyContext.Meters.FindAsync(meterId);
+        await Assert.That(storedMeter!.Location).IsEqualTo("Original Location");
+    }
+
+    [Test]
     public async Task UpdateMeter_ReturnsNotFound_WhenMeterDoesNotExist()
     {
         // Arrange

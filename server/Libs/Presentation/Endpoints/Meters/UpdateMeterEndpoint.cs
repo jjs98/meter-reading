@@ -43,17 +43,20 @@ public class UpdateMeterEndpoint(IMeterService meterService, ILogger<UpdateMeter
 
     public override async Task HandleAsync(UpdateMeterEndpointRequest req, CancellationToken ct)
     {
-        if (
-            req.UserId != int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "-1")
-            && !User.FindAll(ClaimTypes.Role).Any(x => x?.Value == "Admin")
-        )
-        {
-            await Send.UnauthorizedAsync(ct);
-            return;
-        }
-
         try
         {
+            var existingMeter = await meterService.GetById(req.Id);
+
+            if (
+                existingMeter.UserId
+                    != int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "-1")
+                && !User.FindAll(ClaimTypes.Role).Any(x => x?.Value == "Admin")
+            )
+            {
+                await Send.UnauthorizedAsync(ct);
+                return;
+            }
+
             var meter = new Meter
             {
                 Id = req.Id,

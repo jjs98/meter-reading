@@ -46,7 +46,9 @@ public class UpdateReadingEndpoint(
     {
         try
         {
-            var meter = await meterService.GetById(req.MeterId);
+            var existingReading = await readingService.GetById(req.Id);
+            var sourceMeter = await meterService.GetById(existingReading.MeterId);
+            var targetMeter = await meterService.GetById(req.MeterId);
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "-1");
 
             if (userId == -1)
@@ -55,19 +57,20 @@ public class UpdateReadingEndpoint(
                 return;
             }
 
-            if (meter.UserId != userId)
+            if (!User.FindAll(ClaimTypes.Role).Any(x => x?.Value == "Admin"))
             {
                 var sharedMeters = await meterService.GetShared(userId);
+                bool HasAccess(Meter meter) =>
+                    meter.UserId == userId || sharedMeters.Any(x => x.Id == meter.Id);
 
-                if (!sharedMeters.Any(x => x.Id == meter.Id))
+                // The reading may be moved, so both the current and the new meter count.
+                if (!HasAccess(sourceMeter) || !HasAccess(targetMeter))
                 {
-                    if (!User.FindAll(ClaimTypes.Role).Any(x => x?.Value == "Admin"))
-                    {
-                        await Send.UnauthorizedAsync(ct);
-                        return;
-                    }
+                    await Send.UnauthorizedAsync(ct);
+                    return;
                 }
             }
+
             var reading = new Reading
             {
                 Id = req.Id,

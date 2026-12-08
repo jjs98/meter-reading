@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using FastEndpoints;
 using Presentation.Endpoints.Auth;
 
@@ -19,7 +19,7 @@ public class RefreshTests : TestBase
             RefreshEndpoint,
             EmptyRequest,
             RefreshEndpointResponse
-        >(new EmptyRequest());
+        >(EmptyRequest.Instance);
 
         // Assert
         await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.OK);
@@ -37,7 +37,7 @@ public class RefreshTests : TestBase
             RefreshEndpoint,
             EmptyRequest,
             RefreshEndpointResponse
-        >(new EmptyRequest());
+        >(EmptyRequest.Instance);
 
         // Assert
         await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);

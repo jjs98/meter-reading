@@ -38,19 +38,17 @@ public class RevokeMeterEndpoint(IMeterService meterService, ILogger<RevokeMeter
         try
         {
             var meter = await meterService.GetById(req.MeterId);
+            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "-1");
 
+            // Allowed: the meter owner, an admin, or a user giving up their own access.
             if (
-                meter.UserId != int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "-1")
+                meter.UserId != userId
+                && req.UserId != userId
                 && !User.FindAll(ClaimTypes.Role).Any(x => x?.Value == "Admin")
-                && req.UserId != int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "-1")
             )
             {
-                var sharedMeterToDelete = await meterService.GetSharedByMeterId(req.MeterId);
-                if (!sharedMeterToDelete.Any(x => x.UserId == req.UserId))
-                {
-                    await Send.UnauthorizedAsync(ct);
-                    return;
-                }
+                await Send.UnauthorizedAsync(ct);
+                return;
             }
 
             await meterService.RevokeMeter(req.UserId, req.MeterId);

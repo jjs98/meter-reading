@@ -1244,6 +1244,10 @@
           "readingDate": {
             "type": "string",
             "format": "date-time"
+          },
+          "feedInNumber": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -1268,6 +1272,10 @@
             "format": "date-time",
             "minLength": 1,
             "nullable": false
+          },
+          "feedInNumber": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -1293,6 +1301,10 @@
           "readingDate": {
             "type": "string",
             "format": "date-time"
+          },
+          "feedInNumber": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -1321,6 +1333,10 @@
             "format": "date-time",
             "minLength": 1,
             "nullable": false
+          },
+          "feedInNumber": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -1349,6 +1365,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/MeterType"
+          },
+          "hasFeedIn": {
+            "type": "boolean"
           }
         }
       },
@@ -1384,6 +1403,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/MeterType"
+          },
+          "hasFeedIn": {
+            "type": "boolean"
           }
         }
       },
@@ -1416,6 +1438,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/MeterType"
+          },
+          "hasFeedIn": {
+            "type": "boolean"
           }
         }
       },
@@ -1465,6 +1490,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/MeterType"
+          },
+          "hasFeedIn": {
+            "type": "boolean"
           }
         }
       },
@@ -1537,6 +1565,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/MeterType"
+          },
+          "hasFeedIn": {
+            "type": "boolean"
           }
         }
       },

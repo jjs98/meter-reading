@@ -27,7 +27,7 @@ public class GetMetersTests : TestBase
             GetMetersEndpoint,
             EmptyRequest,
             IEnumerable<GetMetersEndpointResponse>
-        >(new EmptyRequest());
+        >(EmptyRequest.Instance);
 
         // Assert
         await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.OK);
@@ -47,7 +47,7 @@ public class GetMetersTests : TestBase
             GetMetersEndpoint,
             EmptyRequest,
             IEnumerable<GetMetersEndpointResponse>
-        >(new EmptyRequest());
+        >(EmptyRequest.Instance);
 
         // Assert
         await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.OK);
@@ -65,7 +65,7 @@ public class GetMetersTests : TestBase
             GetMetersEndpoint,
             EmptyRequest,
             IEnumerable<GetMetersEndpointResponse>
-        >(new EmptyRequest());
+        >(EmptyRequest.Instance);
 
         // Assert
         await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);

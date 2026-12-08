@@ -35,7 +35,7 @@ public class GetSharedMetersTests : TestBase
             GetSharedMetersEndpoint,
             EmptyRequest,
             IEnumerable<GetSharedMetersEndpointResponse>
-        >(new EmptyRequest());
+        >(EmptyRequest.Instance);
 
         // Assert
         await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.OK);
@@ -55,7 +55,7 @@ public class GetSharedMetersTests : TestBase
             GetSharedMetersEndpoint,
             EmptyRequest,
             IEnumerable<GetSharedMetersEndpointResponse>
-        >(new EmptyRequest());
+        >(EmptyRequest.Instance);
 
         // Assert
         await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.OK);
@@ -73,7 +73,7 @@ public class GetSharedMetersTests : TestBase
             GetSharedMetersEndpoint,
             EmptyRequest,
             IEnumerable<GetSharedMetersEndpointResponse>
-        >(new EmptyRequest());
+        >(EmptyRequest.Instance);
 
         // Assert
         await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);

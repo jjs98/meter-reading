@@ -115,6 +115,91 @@ public class UpdateReadingTests : TestBase
     }
 
     [Test]
+    public async Task UpdateReading_ReturnsUnauthorized_WhenOwnMeterIdIsSentForForeignReading()
+    {
+        // Arrange
+        var user = GetTestUser();
+        using var dbContext = CreateDbContext();
+        (var client, var userEntity) = await CreateAuthenticatedClientAsync(user, dbContext);
+        var userData = new UserBuilder(dbContext).WithUser(GetTestUser()).Build();
+
+        var meterData = new MeterBuilder(dbContext)
+            .WithMeter("Own", userEntity, MeterType.Gas)
+            .WithMeter("Foreign", userData.Users[0], MeterType.Gas)
+            .Build();
+        var ownMeter = meterData.Meters[0];
+        var foreignMeter = meterData.Meters[1];
+
+        var readingData = new ReadingBuilder(dbContext)
+            .WithReading("100", DateTime.UtcNow.AddDays(-1), foreignMeter)
+            .Build();
+        var readingId = readingData.Readings[0].Id;
+
+        var request = new UpdateReadingEndpointRequest(
+            readingId,
+            ownMeter.Id,
+            "999",
+            DateTime.UtcNow
+        );
+
+        // Act
+        var response = await client.PUTAsync<
+            UpdateReadingEndpoint,
+            UpdateReadingEndpointRequest,
+            EmptyResponse
+        >(request);
+
+        // Assert
+        await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        using var verifyContext = CreateDbContext();
+        var storedReading = await verifyContext.Readings.FindAsync(readingId);
+        await Assert.That(storedReading!.MeterId).IsEqualTo(foreignMeter.Id);
+        await Assert.That(storedReading.Number).IsEqualTo("100");
+    }
+
+    [Test]
+    public async Task UpdateReading_ReturnsUnauthorized_WhenMovingReadingToForeignMeter()
+    {
+        // Arrange
+        var user = GetTestUser();
+        using var dbContext = CreateDbContext();
+        (var client, var userEntity) = await CreateAuthenticatedClientAsync(user, dbContext);
+        var userData = new UserBuilder(dbContext).WithUser(GetTestUser()).Build();
+
+        var meterData = new MeterBuilder(dbContext)
+            .WithMeter("Own", userEntity, MeterType.Gas)
+            .WithMeter("Foreign", userData.Users[0], MeterType.Gas)
+            .Build();
+        var ownMeter = meterData.Meters[0];
+        var foreignMeter = meterData.Meters[1];
+
+        var readingData = new ReadingBuilder(dbContext)
+            .WithReading("100", DateTime.UtcNow.AddDays(-1), ownMeter)
+            .Build();
+        var readingId = readingData.Readings[0].Id;
+
+        var request = new UpdateReadingEndpointRequest(
+            readingId,
+            foreignMeter.Id,
+            "999",
+            DateTime.UtcNow
+        );
+
+        // Act
+        var response = await client.PUTAsync<
+            UpdateReadingEndpoint,
+            UpdateReadingEndpointRequest,
+            EmptyResponse
+        >(request);
+
+        // Assert
+        await Assert.That(response.Response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        using var verifyContext = CreateDbContext();
+        var storedReading = await verifyContext.Readings.FindAsync(readingId);
+        await Assert.That(storedReading!.MeterId).IsEqualTo(ownMeter.Id);
+    }
+
+    [Test]
     public async Task UpdateReading_ReturnsNotFound_WhenReadingDoesNotExist()
     {
         // Arrange
