@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Meter Reading tracks electricity, gas and water readings, with sharing between users, usage charts and `.xlsx` export. `client/` is an Angular 21 app, `server/` is a .NET 10 API backed by PostgreSQL.
+Meter Reading tracks electricity, gas and water readings, with sharing between users, usage charts and `.xlsx` export. `client/` is an Angular 22 app, `server/` is a .NET 10 API backed by PostgreSQL.
 
 ## Commands
 
