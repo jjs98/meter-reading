@@ -4,7 +4,7 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
 minimumReleaseAgeExclude:
-  - daisyui-toaster@1.2.1
+  - daisyui-toaster@1.3.0
   - '@goast/core@0.7.1'
   - '@goast/typescript@0.9.3'
   - '@typescript-eslint/eslint-plugin@8.75.0'
